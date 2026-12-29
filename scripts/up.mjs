@@ -75,12 +75,16 @@ function emulatorEnv() {
   const env = { ...process.env };
   for (const name of Object.keys(env)) if (name.startsWith("AWS_")) delete env[name];
   const local = "127.0.0.1,localhost";
+  // Trust the emulator as well as whatever this machine already trusts, such as a company proxy.
+  const trusted = resolve(".local/ca.pem");
+  const existing = process.env.NODE_EXTRA_CA_CERTS;
+  writeFileSync(trusted, [existing, ca].filter((path) => path && existsSync(path)).map((path) => readFileSync(path, "utf8")).join("\n"));
   return Object.assign(env, {
     AWS_ENDPOINT_URL: `https://127.0.0.1:${port}`,
     AWS_SHARED_CREDENTIALS_FILE: join(files, "emulator_credentials"),
     AWS_CONFIG_FILE: join(files, "config"),
     AWS_CA_BUNDLE: ca,
-    NODE_EXTRA_CA_CERTS: ca,
+    NODE_EXTRA_CA_CERTS: trusted,
     AWS_REGION: "us-east-1",
     AWS_EC2_METADATA_DISABLED: "true",
     NO_PROXY: env.NO_PROXY ? `${env.NO_PROXY},${local}` : local,

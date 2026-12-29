@@ -2,6 +2,7 @@ version: "3"
 
 env:
   EMULATOR_VERSION: 1.0.1425
+  CF_VERSION: 1.4.0
   CHECKPOINT_DISABLE: "1"
 
 tasks:
@@ -29,6 +30,16 @@ tasks:
     desc: "Remove units from the running local stack: task remove -- cellar-ui"
     cmds:
       - node scripts/local.mjs node scripts/deploy.mjs --remove {{.CLI_ARGS}}
+
+  deploy:cloudflare:
+    desc: "Serve a UI of the running local stack from Cloudflare; task deploy moves it back: task deploy:cloudflare -- rota-ui"
+    cmds:
+      - node scripts/local.mjs node scripts/deploy.mjs --cloudflare {{.CLI_ARGS}}
+
+  remove:cloudflare:
+    desc: "Delete a UI's Worker from Cloudflare: task remove:cloudflare -- rota-ui"
+    cmds:
+      - npx --yes cf@{{.CF_VERSION}} workers delete portal-demo-{{.CLI_ARGS}}
 
   new:
     desc: "Start a new product with its own API, UI and pipelines: task new -- events"

@@ -71,6 +71,27 @@ task revoke -- sam@example.com cellar
 An API goes on accepting a token issued before `revoke` until it expires,
 within the hour.
 
+**5. Move one UI to another cloud** (optional). This needs a Cloudflare account,
+free is enough, and puts the UI's files on a public address:
+
+```sh
+npx cf@1.4.0 auth login                    # once
+task deploy:cloudflare -- rota-ui
+```
+
+Rota now comes from `workers.dev`, as the line at the bottom of its page shows.
+Its API, the sign-in and the other products stay where they were, and the
+portal is not redeployed: all it knows of a UI is an address. To move it back
+and delete what is on Cloudflare:
+
+```sh
+task deploy -- rota-ui
+task remove:cloudflare -- rota-ui
+```
+
+If your login has several Cloudflare accounts, set `CLOUDFLARE_ACCOUNT_ID` to
+the one to use. `cf` sends usage data to Cloudflare unless `DO_NOT_TRACK=1` is set.
+
 ## How it fits together
 
 ```mermaid
@@ -151,6 +172,10 @@ task users:aws -- add me@example.com '<password>' cellar
 ```
 
 `task remove:aws -- <unit>...` deletes units and their data. Remove the portal last.
+
+A UI on AWS can be served from Cloudflare too:
+`task deploy:aws -- --cloudflare rota-ui`. The pipelines always
+deploy to Amplify, so its next one moves it back.
 
 To let the pipelines deploy, set two repository variables on GitHub:
 `AWS_ROLE_ARN`, a role that trusts GitHub's OIDC provider, and

@@ -40,6 +40,10 @@ output "registry_table" {
   value = data.aws_ssm_parameter.portal["registry/table"].insecure_value
 }
 
+output "portal_origin" {
+  value = data.aws_ssm_parameter.portal["portal/origin"].insecure_value
+}
+
 output "app_id" {
   value = module.site.app_id
 }

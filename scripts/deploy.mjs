@@ -1,6 +1,7 @@
 // Deploy or remove units, each with its own Terraform state and nothing else touched:
-//   node scripts/deploy.mjs [--aws] [--remove] [unit...]
+//   node scripts/deploy.mjs [--aws] [--remove | --cloudflare] [unit...]
 // Without --aws it goes to the running local stack (scripts/local.mjs gives it the settings).
+// With --cloudflare a UI is served from Cloudflare. All else, its row in the registry included, stays where it was.
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
@@ -14,11 +15,13 @@ import { pickUnits } from "./units.mjs";
 const args = process.argv.slice(2);
 const aws = args.includes("--aws");
 const removing = args.includes("--remove");
+const cloudflare = args.includes("--cloudflare");
 const names = args.filter((arg) => !arg.startsWith("--"));
 if (removing && names.length === 0) stop("Name the units to remove");
 if (aws && process.env.AWS_ENDPOINT_URL) stop("AWS_ENDPOINT_URL is set, so this would not go to AWS. Unset it first.");
 if (!aws && !process.env.LOCAL_EDGE) stop("Use `task deploy`, while `task up` is running");
 const units = pickUnits(names);
+if (cloudflare && (removing || names.length === 0 || units.some(({ kind }) => kind !== "ui"))) stop("--cloudflare deploys UIs: name one or more, such as rota-ui");
 const region = "us-east-1";
 
 function stop(message) {
@@ -95,6 +98,26 @@ async function upload(unit, dist, appId) {
   throw new Error(`The Amplify deployment of ${unit.name} did not succeed: look at the app in the Amplify console`);
 }
 
+/** Put a built UI on Cloudflare, as a Worker that has only static files. Resolves to its address. */
+async function uploadToCloudflare(unit, dist, portalOrigin) {
+  const dir = `.local/cloudflare/${unit.name}`;
+  rmSync(dir, { recursive: true, force: true });
+  cpSync(dist, `${dir}/site`, { recursive: true });
+  // The same header modules/static-site gives Amplify Hosting. Cloudflare already has browsers check for a new version.
+  writeFileSync(`${dir}/site/_headers`, `/*\n  Access-Control-Allow-Origin: ${portalOrigin}\n`);
+  writeFileSync(`${dir}/package.json`, JSON.stringify({ name: `portal-demo-${unit.name}`, private: true })); // cf names the Worker after this
+  const output = await run("npx", ["--yes", `cf@${process.env.CF_VERSION}`, "deploy", "site"], { cwd: dir, env: { ...process.env, NO_COLOR: "1" }, all: true });
+  const [url] = output.match(/https:\/\/[\w.-]+\.workers\.dev/) ?? [];
+  if (!url) throw new Error(`Cloudflare gave ${unit.name} no workers.dev address:\n${output}`);
+  // A new Worker's address takes a moment to work everywhere.
+  for (let i = 0; i < 60; i++) {
+    const answer = await fetch(`${url}/remoteEntry.js`).catch(() => undefined);
+    if (answer?.ok) return url;
+    await sleep(2000);
+  }
+  throw new Error(`${url} does not answer yet. The portal still uses the previous one: try again in a minute`);
+}
+
 const registry = () => DynamoDBDocumentClient.from(new DynamoDBClient({ region }));
 
 /** Tell scripts/edge.mjs where an API really is. A file each, so that parallel deployments cannot clash. */
@@ -129,9 +152,10 @@ const deploy = {
   },
   async ui(unit) {
     await apply(unit, "apply");
-    const { api_url, registry_table, app_id, url } = await outputsOf(unit);
+    const { api_url, registry_table, portal_origin, app_id, url: amplifyUrl } = await outputsOf(unit);
     await build(unit.dir, { VITE_API_URL: api_url });
-    await upload(unit, `${unit.dir}/dist`, app_id);
+    const dist = `${unit.dir}/dist`;
+    const url = cloudflare ? await uploadToCloudflare(unit, dist, portal_origin) : (await upload(unit, dist, app_id), amplifyUrl);
     // Last, so the portal never offers a UI that is not there yet. This is all it takes to appear in it.
     const about = JSON.parse(readFileSync(`${unit.dir}/portal.json`, "utf8"));
     const entry = { ...about, id: unit.id, entry: `${url}/remoteEntry.js`, version: await version(), deployed_at: new Date().toISOString() };
