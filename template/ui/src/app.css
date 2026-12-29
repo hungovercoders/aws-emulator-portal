@@ -1,0 +1,50 @@
+/* Every rule starts with .__id__, so nothing here reaches the portal or another product. */
+.__id__ {
+  --accent: #5b4bb7;
+}
+.__id__ h1 {
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 4px solid var(--accent);
+}
+.__id__ form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.__id__ label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+.__id__ input,
+.__id__ select,
+.__id__ button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #b9b2a4;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.__id__ form button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.__id__ button {
+  cursor: pointer;
+}
+.__id__ ul {
+  padding: 0;
+  list-style: none;
+}
+.__id__ li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #dcd7cc;
+}

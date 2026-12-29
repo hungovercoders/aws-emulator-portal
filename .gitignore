@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.tools/
+.local/
+.terraform/
+*.tfstate*
+backend_override.tf
+test-results/

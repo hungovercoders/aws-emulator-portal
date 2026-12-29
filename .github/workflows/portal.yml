@@ -1,0 +1,24 @@
+name: portal
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - portal/**
+      - contract/**
+      - modules/**
+  pull_request:
+    paths:
+      - portal/**
+      - contract/**
+      - modules/**
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  portal:
+    uses: ./.github/workflows/unit.yml
+    with:
+      unit: portal

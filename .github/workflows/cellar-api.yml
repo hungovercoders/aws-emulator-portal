@@ -1,0 +1,24 @@
+name: cellar-api
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - products/cellar/api/**
+      - contract/**
+      - modules/http-api/**
+  pull_request:
+    paths:
+      - products/cellar/api/**
+      - contract/**
+      - modules/http-api/**
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  cellar-api:
+    uses: ./.github/workflows/unit.yml
+    with:
+      unit: cellar-api

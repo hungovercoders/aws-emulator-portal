@@ -1,0 +1,24 @@
+name: cellar-ui
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - products/cellar/ui/**
+      - contract/**
+      - modules/static-site/**
+  pull_request:
+    paths:
+      - products/cellar/ui/**
+      - contract/**
+      - modules/static-site/**
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  cellar-ui:
+    uses: ./.github/workflows/unit.yml
+    with:
+      unit: cellar-ui

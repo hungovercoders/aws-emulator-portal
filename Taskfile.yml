@@ -1,0 +1,82 @@
+version: "3"
+
+env:
+  EMULATOR_VERSION: 1.0.1425
+  CHECKPOINT_DISABLE: "1"
+
+tasks:
+  default:
+    silent: true
+    cmds: [task --list]
+
+  install:
+    desc: Install npm packages and the pinned AWS Emulator
+    cmds:
+      - npm ci
+      - bash scripts/install-emulator.sh
+
+  up:
+    desc: Run the portal and every product on this machine, at http://localhost:8080
+    cmds:
+      - node scripts/up.mjs
+
+  deploy:
+    desc: "Deploy units to the running local stack, and only those: task deploy -- cellar-ui"
+    cmds:
+      - node scripts/local.mjs node scripts/deploy.mjs {{.CLI_ARGS}}
+
+  remove:
+    desc: "Remove units from the running local stack: task remove -- cellar-ui"
+    cmds:
+      - node scripts/local.mjs node scripts/deploy.mjs --remove {{.CLI_ARGS}}
+
+  new:
+    desc: "Start a new product with its own API, UI and pipelines: task new -- events"
+    cmds:
+      - node scripts/new-product.mjs {{.CLI_ARGS}}
+
+  users:
+    desc: List people and the products they may use, locally
+    cmds:
+      - node scripts/local.mjs node scripts/users.mjs list
+
+  grant:
+    desc: "Let someone use a product, locally: task grant -- sam@example.com cellar"
+    cmds:
+      - node scripts/local.mjs node scripts/users.mjs grant {{.CLI_ARGS}}
+
+  revoke:
+    desc: "Stop someone using a product, locally: task revoke -- sam@example.com cellar"
+    cmds:
+      - node scripts/local.mjs node scripts/users.mjs revoke {{.CLI_ARGS}}
+
+  check:
+    desc: "Type checks and unit tests, for every unit or the ones named: task check -- cellar-api"
+    cmds:
+      - node scripts/check.mjs {{.CLI_ARGS}}
+
+  test:
+    desc: Deploy everything to a fresh emulator and test it as a whole, in a browser
+    cmds:
+      - node scripts/up.mjs -- npx playwright test
+
+  ci:
+    desc: Everything CI runs
+    cmds:
+      - task: check
+      - task: test
+
+  deploy:aws:
+    desc: "Deploy units to the AWS account you are signed in to; Terraform asks before it changes anything: task deploy:aws -- portal"
+    cmds:
+      - node scripts/deploy.mjs --aws {{.CLI_ARGS}}
+
+  remove:aws:
+    desc: "Delete units, and their data, from AWS: task remove:aws -- cellar-ui cellar-api"
+    cmds:
+      - node scripts/deploy.mjs --aws --remove {{.CLI_ARGS}}
+
+  users:aws:
+    desc: "Manage people on AWS: task users:aws -- add me@example.com <password> cellar"
+    cmds:
+      - node scripts/users.mjs --aws {{.CLI_ARGS}}

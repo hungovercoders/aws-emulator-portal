@@ -1,0 +1,98 @@
+body {
+  margin: 0;
+  background: #f6f5f2;
+  color: #24211d;
+  font-family: system-ui, sans-serif;
+}
+.portal-welcome {
+  text-align: center;
+  margin: 4rem 0 1.5rem;
+}
+.portal {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.portal header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.75rem 1.5rem;
+  background: #24211d;
+  color: #fff;
+}
+.portal header a {
+  color: inherit;
+  text-decoration: none;
+}
+.portal-name {
+  font-weight: 700;
+}
+.portal nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  flex: 1;
+}
+.portal nav a {
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+}
+.portal nav a:hover,
+.portal nav a[aria-current] {
+  background: #4a443c;
+}
+.portal-user {
+  font-size: 0.875rem;
+}
+.portal header button {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #8d8577;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.portal main {
+  flex: 1;
+  width: 100%;
+  max-width: 56rem;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+.portal-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.portal-cards a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1.25rem;
+  border: 1px solid #dcd7cc;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+.portal-cards a:hover {
+  border-color: #24211d;
+}
+.portal-icon {
+  font-size: 2rem;
+}
+.portal footer {
+  padding: 0.75rem 1.5rem;
+  border-top: 1px solid #dcd7cc;
+  color: #6a6357;
+  font-size: 0.8125rem;
+}

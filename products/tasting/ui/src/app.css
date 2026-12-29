@@ -1,0 +1,50 @@
+/* Every rule starts with .tasting, so nothing here reaches the portal or another product. */
+.tasting {
+  --accent: #9a6b00;
+}
+.tasting h1 {
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 4px solid var(--accent);
+}
+.tasting form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.tasting label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+.tasting input,
+.tasting select,
+.tasting button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #b9b2a4;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.tasting form button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.tasting button {
+  cursor: pointer;
+}
+.tasting ul {
+  padding: 0;
+  list-style: none;
+}
+.tasting li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #dcd7cc;
+}

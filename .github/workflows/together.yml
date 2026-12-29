@@ -1,0 +1,26 @@
+# The units on their own can each pass and still not fit, so this puts them all together.
+name: together
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+        with:
+          version: 2026.12.6
+      - run: task install
+      - run: npx playwright install --with-deps chromium
+      - run: task test
+      - name: Emulator log
+        if: failure()
+        run: tail -n 200 .local/emulator.log
